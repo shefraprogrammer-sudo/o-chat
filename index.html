@@ -1,42 +1,508 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ø</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#17152f;--v:#5b45e0;--sun:#ffb938;--bg:#f3f2fb;--me:#e4ddff}
-*{box-sizing:border-box;margin:0;font-family:Rubik,sans-serif}body{height:100dvh;background:var(--bg);color:var(--ink);overflow:hidden}
-button,input{font-size:15px;border:0;border-radius:12px;padding:10px 14px}button{background:var(--v);color:#fff;cursor:pointer}input{background:#fff;border:1px solid #ddd;min-width:0}
-.full{height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--ink);color:#fff;text-align:center;padding:20px}.full input{color:var(--ink)}
-#app{display:grid;grid-template-columns:340px 1fr;height:100%}aside,main{display:flex;flex-direction:column;min-height:0}aside{background:#fff;border-left:1px solid #ddd}
-.bar{display:flex;gap:6px;align-items:center;padding:10px;background:var(--ink);color:#fff}.bar b{flex:1;cursor:pointer}.bar button{background:#ffffff1c;padding:8px 10px}
-.row{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer;border-bottom:1px solid #eee}.row small{color:#777;display:block}
-.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--v);color:#fff;display:grid;place-items:center;flex:none}
-#stories{display:flex;gap:8px;padding:8px;overflow-x:auto;flex:none}#stories .av{border:3px solid var(--sun);cursor:pointer}
-#list,#msgs{flex:1;overflow-y:auto}#msgs{padding:14px;display:flex;flex-direction:column;gap:6px}
-.m{max-width:75%;padding:8px 12px;background:#fff;border-radius:16px;align-self:flex-end;overflow-wrap:anywhere}.m.mine{align-self:flex-start;background:var(--me)}.m img{max-width:100%;border-radius:10px}.m audio{max-width:230px}
-.m small{display:block;font-size:11px;color:#888;text-align:left}.tk{letter-spacing:-5px;margin-inline-start:6px;font-size:14px}.blue{color:#1e9bff}
-#form{display:flex;gap:6px;padding:10px}#text{flex:1}#back{display:none}
-dialog{margin:auto;border:0;border-radius:16px;padding:16px;max-width:90vw}dialog img{max-width:100%;max-height:70vh}
-[hidden]{display:none!important}
-@media(max-width:700px){#app{grid-template-columns:100%}#app main,#app.open aside{display:none}#app.open main{display:flex}#back{display:block}}
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>O - المنصة الرئيسية</title><style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: 100vh;
+            max-width: 1920px;
+            margin: 0 auto;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* الشريط الجانبي */
+        .sidebar {
+            background-color: #fff;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: #008069;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-icons button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .header-icons button:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .search-container {
+            padding: 15px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 2px #008069;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            background-color: #fff;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .chat-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .chat-item.active {
+            background-color: #f0f0f0;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .chat-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1a1a1a;
+            margin-bottom: 5px;
+        }
+
+        .chat-preview {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            margin-right: 10px;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .unread-badge {
+            background-color: #25d366;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* منطقة الدردشة */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            background-color: #efeae2;
+            position: relative;
+        }
+
+        .chat-header {
+            background-color: #f0f2f5;
+            padding: 15px 20px;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .chat-header-details h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .chat-header-details p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-header-actions button {
+            background: none;
+            border: none;
+            color: #546568;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .chat-header-actions button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            max-width: 60%;
+            animation: messageAppear 0.3s ease-out;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.sent {
+            align-self: flex-start;
+            flex-direction: row-reverse;
+        }
+
+        .message.received {
+            align-self: flex-end;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent .message-bubble {
+            background-color: #d9fdd3;
+            border-top-right-radius: 0;
+        }
+
+        .message.received .message-bubble {
+            background-color: #fff;
+            border-top-left-radius: 0;
+        }
+
+        .message-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .message-status {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* حالات الرسائل */
+        .status-sending {
+            color: #666;
+        }
+
+        .status-sent {
+            color: #666;
+        }
+
+        .status-delivered {
+            color: #666;
+        }
+
+        .status-read {
+            color: #53bdeb;
+        }
+
+        .message-input-container {
+            background-color: #f0f2f5;
+            padding: 15px 20px;
+            border-left: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .input-actions button {
+            background: none;
+            border: none;
+            color: #546568;
+            cursor: pointer;
+            font-size: 22px;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .input-actions button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 20px;
+            background-color: #fff;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            max-height: 100px;
+        }
+
+        .message-input:focus {
+            box-shadow: 0 0 0 2px #008069;
+        }
+
+        .send-button {
+            background-color: #008069;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .send-button:hover {
+            background-color: #006b56;
+        }
+
+        .send-button:active {
+            transform: scale(0.95);
+        }
+
+        /* التجاوب مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .sidebar.mobile-visible {
+                display: flex;
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 1000;
+            }
+
+            .chat-area {
+                display: none;
+            }
+
+            .chat-area.mobile-visible {
+                display: flex;
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 999;
+            }
+
+            .message {
+                max-width: 80%;
+            }
+
+            .back-button {
+                display: block !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .back-button {
+                display: none !important;
+            }
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: #546568;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 8px;
+            margin-left: 10px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+    
+.container{height:100vh;height:100dvh}[hidden]{display:none!important}.sidebar,.chat-area{min-height:0;min-width:0}
+.full{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#008069;color:#fff;text-align:center;padding:20px}.full h1{font-size:90px}
+.full button,.full input,dialog button{padding:12px 20px;border:0;border-radius:24px;font-size:16px;cursor:pointer}
+#stories{display:flex;gap:8px;overflow-x:auto;padding:0 12px;flex:none}#stories>span{margin:8px 0;cursor:pointer}#stories .chat-avatar{border:3px solid #25d366;margin:0}
+img.chat-avatar,img.chat-header-avatar{object-fit:cover}.message{max-width:75%}.message-bubble{min-width:80px;overflow-wrap:anywhere}.message-bubble img{max-width:100%;border-radius:6px}.message-bubble audio{max-width:100%;width:230px}
+.tk{letter-spacing:-4px;margin-inline-start:4px}.blue{color:#53bdeb}
+#acts{position:absolute;top:65px;left:10px;z-index:5;background:#fff;border-radius:10px;box-shadow:0 4px 16px #0004;flex-direction:column;display:none}#acts.show{display:flex}#acts button{border:0;background:none;color:inherit;padding:12px 24px;cursor:pointer}
+#emojis{position:absolute;bottom:75px;right:10px;background:#fff;padding:10px;border-radius:12px;box-shadow:0 4px 16px #0004;font-size:26px;cursor:pointer;max-width:260px}
+dialog{margin:auto;border:0;border-radius:16px;padding:16px;text-align:center;max-width:92vw}dialog img{max-width:100%;max-height:65vh}
+@media(max-width:768px){.container{grid-template-rows:100%}.container .sidebar{display:flex}.container .chat-area{display:none}.container.open .sidebar{display:none}.container.open .chat-area{display:flex}
+.chat-header,.message-input-container{padding:10px}.message-input-container{gap:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.message-input{min-width:0;font-size:16px}.input-actions button{padding:4px}.message{max-width:88%}}
+html.dark body,html.dark .container,html.dark .sidebar,html.dark .chat-list{background:#111b21;color:#e9edef}html.dark .chat-area{background:#0b141a}
+html.dark .chat-header,html.dark .message-input-container,html.dark .search-container{background:#202c33;border-color:#2a3942}
+html.dark .sidebar,html.dark .chat-item{border-color:#222d34}html.dark .chat-item:hover,html.dark .chat-item.active,html.dark .search-box,html.dark .message-input,html.dark #acts,html.dark #emojis,html.dark dialog{background:#2a3942;color:#e9edef}
+html.dark .chat-name,html.dark .chat-header-details h2{color:#e9edef}html.dark .chat-preview,html.dark .message-time,html.dark .chat-header-details p{color:#8696a0}
+html.dark .message.sent .message-bubble{background:#005c4b}html.dark .message.received .message-bubble{background:#202c33}html.dark .sidebar-header{background:#202c33}html.dark ::-webkit-scrollbar-track{background:#111b21}
+.quote{border-inline-start:3px solid #25d366;padding:2px 8px;margin-bottom:4px;opacity:.75;font-size:12px}.rx{font-size:15px}.message-bubble{cursor:pointer}
+#view{display:flex;flex-direction:column;gap:10px;min-width:min(320px,80vw)}#view .chat-avatar{margin:auto;width:90px;height:90px}#view input,#view select{padding:10px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit}#view button.red{background:#c0392b;color:#fff}
+#rbar{display:none;position:absolute;bottom:72px;left:0;right:0;background:#008069;color:#fff;padding:8px 14px}#rbar.show{display:block}
 </style></head><body>
-<div id="gate" class="full">
-<svg width="110" viewBox="0 0 100 100" fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="32" stroke="#fff" stroke-width="12"/><path d="M15 85L85 15" stroke="#ffb938" stroke-width="8"/></svg>
-<p id="note">تواصل باسم المستخدم فقط، بدون أرقام</p>
-<button id="google">الدخول بحساب Google</button>
-<div id="reg" hidden><input id="nu" placeholder="username (إنجليزي)" dir="ltr"> <button id="save">إنشاء</button></div>
-</div>
-<div id="app" hidden>
-<aside><div class="bar"><b id="meName"></b><button id="find">بحث</button><button id="group">مجموعة</button><button id="story">ستوري</button></div><div id="stories"></div><div id="list"></div></aside>
-<main><div class="bar"><button id="back">رجوع</button><b id="title">ابحث عن يوزر لتبدأ</b><span id="acts" hidden><button id="mute">كتم</button> <button id="block">بلوك</button> <button id="report">إبلاغ</button></span></div>
-<div id="msgs"></div>
-<form id="form" hidden><button type="button" id="pic">🖼</button><input id="text" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="mic">🎤</button><button>إرسال</button></form></main>
-</div>
-<dialog id="dlg"><div id="view"></div><form method="dialog"><button>إغلاق</button></form></dialog>
-<input type="file" id="file" accept="image/*" hidden>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
+<div id="gate" class="full"><h1>Ø</h1><p id="note">تواصل باسم المستخدم فقط، بدون أرقام</p><button id="google">الدخول بحساب Google</button><div id="reg" hidden><input id="nu" placeholder="username" dir="ltr"> <button id="save">إنشاء</button></div></div>
+<div class="container" id="app" hidden><aside class="sidebar"><div class="sidebar-header"><h1>Ø</h1><div class="header-icons"><button id="theme" title="داكن / فاتح">🌓</button><button id="find" title="محادثة جديدة">💬</button><button id="group" title="مجموعة">👥</button><button id="story" title="ستوري">⭕</button><button id="meName" title="الإعدادات">⚙️</button></div></div>
+<div class="search-container"><input class="search-box" id="q" placeholder="ابحث، أو اكتب يوزر واضغط Enter"></div><div id="stories"></div><div class="chat-list" id="list"></div></aside>
+<main class="chat-area"><div class="chat-header"><div class="chat-header-info"><button class="back-button" id="back">→</button><span id="hav"></span><div class="chat-header-details"><h2 id="title">اختر محادثة</h2><p id="status"></p></div></div><div class="chat-header-actions"><button id="more" hidden>⋮</button></div></div>
+<div id="acts"><button id="mute">كتم</button><button id="block">بلوك</button><button id="pin">تثبيت</button><button id="report">إبلاغ</button></div>
+<div class="messages-container" id="msgs"></div><div id="rbar"></div><div id="emojis" hidden><span data-e="1">😀</span> <span data-e="1">😂</span> <span data-e="1">😍</span> <span data-e="1">😎</span> <span data-e="1">😢</span> <span data-e="1">😡</span> <span data-e="1">👍</span> <span data-e="1">🙏</span> <span data-e="1">❤️</span> <span data-e="1">🔥</span> <span data-e="1">🎉</span> <span data-e="1">👋</span> </div>
+<form class="message-input-container" id="form" hidden><div class="input-actions"><button type="button" id="pic">📎</button><button type="button" id="emo">😊</button><button type="button" id="mic">🎤</button></div><input class="message-input" id="text" placeholder="اكتب رسالة..." autocomplete="off"><button class="send-button">➤</button></form></main></div>
+<dialog id="dlg"><div id="view"></div><br><form method="dialog"><button>إغلاق</button></form></dialog><input type="file" id="file" accept="image/*" hidden>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>
 // ضع هنا بيانات مشروعك من Firebase
 firebase.initializeApp({apiKey:"AIzaSyDRCBfAriUzzbiD4APWo2UyORFkfBqp4fA",authDomain:"o-chat-1ec68.firebaseapp.com",projectId:"o-chat-1ec68",appId:"1:893065431245:web:fb1b145cba7aa083710184"});
 const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
@@ -54,12 +520,12 @@ auth.onAuthStateChanged(a=>{if(!a)return;uid=a.uid;$('google').hidden=true;
   if(!s.exists){if(!s.metadata.fromCache)$('reg').hidden=false;return}
   const first=!me,oldWarn=me?.warn;me=s.data();
   if(me.banned){$('app').hidden=true;$('gate').hidden=false;$('reg').hidden=true;$('note').textContent='تم حظر حسابك';return}
-  $('gate').hidden=true;$('app').hidden=false;$('meName').innerHTML=esc(me.name)+' <small>@'+esc(me.u)+'</small>';
+  $('gate').hidden=true;$('app').hidden=false;
   if(me.warn&&me.warn!==oldWarn)alert('تحذير من الإدارة: '+me.warn);
   if(first||me.banned===false&&!subs.main)start();draw()})});
 $('save').onclick=async()=>{const u=$('nu').value.trim().toLowerCase();
  if(!/^[a-z0-9_]{3,20}$/.test(u))return alert('من 3 إلى 20: حروف إنجليزية أو أرقام أو _');
- const b=db.batch();b.set(db.doc('names/'+u),{uid});b.set(user(uid),{u,name:u,photo:'',banned:false,warn:'',blocked:[],muted:[]});
+ const b=db.batch();b.set(db.doc('names/'+u),{uid});b.set(user(uid),{u,name:u,photo:'',banned:false,warn:'',blocked:[],muted:[],c:Date.now()});
  b.commit().catch(()=>alert('اليوزر محجوز'))};
 
 async function person(id){if(people[id])return;people[id]={};subs['u'+id]=user(id).onSnapshot(s=>{people[id]=s.data()||{};draw()})}
@@ -81,26 +547,29 @@ function mark(id){(msgs[id]||[]).forEach(d=>{const m=d.data(),u={};if(m.from==ui
 document.onvisibilitychange=()=>{if(!document.hidden&&open){document.title='Ø';mark(open)}};
 
 const other=c=>c.members.find(x=>x!=uid);
-const info=c=>c.group?{name:c.name}:people[other(c)]||{};
+const info=c=>c.group?{name:c.name}:{name:'حساب محذوف',...people[other(c)]};
 function tick(d,c){const m=d.data(),o=c.members.filter(x=>x!=uid),all=k=>o.every(x=>m[k].includes(x));
  if(d.metadata.hasPendingWrites)return' 🕓';
  return all('r')?'<span class="tk blue">✓✓</span>':all('d')?'<span class="tk">✓✓</span>':'<span class="tk">✓</span>'}
-function draw(){if(!me)return;
- $('list').innerHTML=Object.entries(chats).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>{const i=info(c);
-  return`<div class="row" data-id="${esc(id)}">${av(i.photo,i.name)}<div><b>${esc(i.name)}</b><small>${esc(c.last)} ${me.muted.includes(id)?'🔇':''}</small></div></div>`}).join('');
- $('stories').innerHTML=stories.map((s,n)=>`<span data-n="${n}">${av(people[s.uid]?.photo,people[s.uid]?.name)}</span>`).join('');
- const c=chats[open];if(!c)return;const i=info(c);
- $('title').textContent=i.name+(i.u?' @'+i.u:'');$('form').hidden=false;$('acts').hidden=false;
+const pav=(p,n,k)=>safe(p)?`<img class="${k}" src="${safe(p)}">`:`<span class="${k}">${esc((n||'?')[0])}</span>`;
+const hm=t=>new Date(t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+function draw(){if(!me)return;const q=$('q').value.toLowerCase();
+ $('list').innerHTML=Object.entries(chats).sort((a,b)=>has('pinned',b[0])-has('pinned',a[0])||b[1].t-a[1].t).map(([id,c])=>{const i=info(c);if(!((i.name||'')+' '+(i.u||'')).toLowerCase().includes(q))return'';
+  const n=(msgs[id]||[]).filter(d=>d.data().from!=uid&&!d.data().r.includes(uid)).length;
+  return`<div class="chat-item ${id==open?'active':''}" data-id="${esc(id)}">${pav(i.photo,i.name,'chat-avatar')}<div class="chat-info"><div class="chat-name">${esc(i.name)}</div><div class="chat-preview">${esc(c.last)}</div></div><div class="chat-meta"><div class="chat-time">${hm(c.t)}</div>${has('pinned',id)?'📌':''}${me.muted.includes(id)?'🔇':''}${n?`<div class="unread-badge">${n}</div>`:''}</div></div>`}).join('');
+ $('stories').innerHTML=stories.map((s,n)=>`<span data-n="${n}">${av(people[s.uid]?.photo,people[s.uid]?.name).replace('class="av"','class="chat-avatar"')}</span>`).join('');
+ const c=chats[open];$('form').hidden=$('more').hidden=!c;if(!c){$('title').textContent='اختر محادثة';$('status').textContent='';$('hav').innerHTML='';$('msgs').innerHTML='';return}
+ const i=info(c);$('title').textContent=i.name||'';$('status').textContent=status(c,i);$('pin').textContent=has('pinned',open)?'إلغاء التثبيت':'تثبيت';$('hav').innerHTML=pav(i.photo,i.name,'chat-header-avatar');
  $('block').hidden=$('report').hidden=!!c.group;
  $('block').textContent=me.blocked.includes(other(c))?'فك البلوك':'بلوك';$('mute').textContent=me.muted.includes(open)?'إلغاء الكتم':'كتم';
  const box=$('msgs'),end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
  if([...box.querySelectorAll('audio')].some(a=>!a.paused))return;
- box.innerHTML=(msgs[open]||[]).map(d=>{const m=d.data(),mine=m.from==uid;
-  const body=m.type=='text'?esc(m.data):m.type=='image'?`<img src="${safe(m.data)}">`:`<audio controls src="${safe(m.data)}"></audio>`;
-  return`<div class="m ${mine?'mine':''}">${c.group&&!mine?'<b>'+esc(people[m.from]?.name)+'</b><br>':''}${body}<small>${new Date(m.t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}${mine?tick(d,c):''}</small></div>`}).join('');
+ box.innerHTML=(msgs[open]||[]).filter(d=>!me.blocked.includes(d.data().from)).map(d=>{const m=d.data(),mine=m.from==uid;
+  const b=m.type=='deleted'?'<i>🚫 تم حذف الرسالة</i>':m.type=='text'?esc(m.data):m.type=='image'?`<img src="${safe(m.data)}">`:`<audio controls src="${safe(m.data)}"></audio>`;
+  return`<div class="message ${mine?'sent':'received'}"><div class="message-bubble" data-m="${d.id}">${c.group&&!mine?'<b>'+esc(people[m.from]?.name)+'</b><br>':''}${m.re&&m.type!='deleted'?'<div class="quote">'+esc(m.re)+'</div>':''}${b}<div class="rx">${esc(Object.values(m.x||{}).join(''))}</div><div class="message-footer"><span class="message-time">${hm(m.t)}</span>${mine?`<span class="message-status">${tick(d,c)}</span>`:''}</div></div></div>`}).join('');
  if(end)box.scrollTop=box.scrollHeight}
 function show(id){open=id;$('app').classList.add('open');$('msgs').innerHTML='';draw();mark(id);$('msgs').scrollTop=1e9}
-$('list').onclick=e=>{const r=e.target.closest('.row');if(r)show(r.dataset.id)};
+$('list').onclick=e=>{const r=e.target.closest('.chat-item');if(r)show(r.dataset.id)};
 $('back').onclick=()=>{open=null;$('app').classList.remove('open')};
 
 async function lookup(u){const s=await db.doc('names/'+u.trim().toLowerCase().replace('@','')).get();return s.exists?s.data().uid:null}
@@ -116,8 +585,8 @@ $('group').onclick=async()=>{const name=prompt('اسم المجموعة'),l=name
 
 function send(type,data){if(!open||!data)return;if(data.length>9e5)return alert('الملف كبير');
  const id=open,fail=()=>alert('لم تُرسل الرسالة (قد تكون محظوراً)');
- chat(id).collection('msgs').add({from:uid,type,data,t:Date.now(),d:[],r:[]}).catch(fail);
- chat(id).update({last:type=='text'?data.slice(0,40):type=='image'?'صورة':'رسالة صوتية',t:Date.now()}).catch(fail)}
+ chat(id).collection('msgs').add({from:uid,type,data,re:reply,t:Date.now(),d:[],r:[]}).catch(fail);
+ reply='';$('rbar').className='';chat(id).update({last:type=='text'?data.slice(0,40):type=='image'?'صورة':'رسالة صوتية',t:Date.now()}).catch(fail)}
 $('form').onsubmit=e=>{e.preventDefault();send('text',$('text').value.trim());$('text').value=''};
 function shrink(f,max){return new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};i.src=URL.createObjectURL(f)})}
 const choose=fn=>{pick=fn;$('file').value='';$('file').click()};
@@ -129,13 +598,72 @@ $('mic').onclick=async()=>{if(rec)return rec.stop();
  rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onload=()=>send('audio',r.result);r.readAsDataURL(new Blob(parts,{type:rec.mimeType}));rec=null;$('mic').textContent='🎤'};
  rec.start();$('mic').textContent='⏹';const cur=rec;setTimeout(()=>cur.state=='recording'&&cur.stop(),90000)}catch{alert('اسمح باستخدام الميكروفون')}};
 
-$('meName').onclick=()=>{const n=prompt('اسمك',me.name);if(n?.trim())user(uid).update({name:n.trim().slice(0,30)});
- if(confirm('تغيير صورة الملف الشخصي؟')){$('view').innerHTML='<button id="ph">اختر صورة</button>';$('dlg').showModal();$('ph').onclick=()=>choose(async f=>{user(uid).update({photo:await shrink(f,200)});$('dlg').close()})}};
 $('story').onclick=()=>choose(async f=>{const to=[...new Set([uid,...Object.values(chats).flatMap(c=>c.members)])].filter(x=>!me.blocked.includes(x));
  db.collection('stories').add({uid,to,img:await shrink(f,900),t:Date.now()}).then(()=>alert('تم نشر الستوري'))});
 $('stories').onclick=e=>{const s=stories[e.target.closest('[data-n]')?.dataset.n];if(!s)return;$('view').innerHTML=`<p>${esc(people[s.uid]?.name)}</p><img src="${safe(s.img)}">`;$('dlg').showModal()};
-const toggle=(k,v)=>user(uid).update({[k]:me[k].includes(v)?FV.arrayRemove(v):FV.arrayUnion(v)});
+const toggle=(k,v)=>user(uid).update({[k]:has(k,v)?FV.arrayRemove(v):FV.arrayUnion(v)});
 $('mute').onclick=()=>toggle('muted',open);
 $('block').onclick=()=>toggle('blocked',other(chats[open]));
 $('report').onclick=()=>{const t=other(chats[open]);if(confirm('إبلاغ الإدارة عن هذا المستخدم؟'))db.doc(`reports/${t}_${uid}`).set({target:t,by:uid,t:Date.now()}).then(()=>alert('تم الإبلاغ')).catch(()=>alert('أبلغت عنه من قبل'))};
+
+const dark=v=>document.documentElement.classList.toggle('dark',v);
+let th;try{th=localStorage.getItem('theme')}catch{}
+dark(th?th=='dark':matchMedia('(prefers-color-scheme:dark)').matches);
+$('theme').onclick=()=>{const v=!document.documentElement.classList.contains('dark');dark(v);try{localStorage.setItem('theme',v?'dark':'light')}catch{}};
+$('q').oninput=draw;
+$('q').onkeydown=async e=>{if(e.key!='Enter')return;const o=await lookup($('q').value);if(!o||o==uid)return alert('لا يوجد مستخدم بهذا اليوزر');const m=[uid,o].sort(),id=m.join('_');if(!chats[id])await chat(id).set({members:m,group:false,name:'',last:'',t:Date.now()}).catch(x=>alert(x.message));$('q').value='';show(id)};
+$('more').onclick=e=>{e.stopPropagation();$('acts').classList.toggle('show')};
+document.addEventListener('click',()=>$('acts').classList.remove('show'));
+$('emo').onclick=()=>$('emojis').hidden=!$('emojis').hidden;
+$('emojis').onclick=e=>{if(e.target.dataset.e)$('text').value+=e.target.textContent};
+
+let reply='',typed=0,wall='';
+function has(k,v){return (me[k]||[]).includes(v)}
+function status(c,i){const now=Date.now(),ty=Object.entries(c.ty||{}).find(([k,t])=>k!=uid&&now-t<5000);
+ if(ty)return (c.group?(people[ty[0]]?.name||'')+' ':'')+'يكتب الآن...';
+ if(c.group)return c.members.length+' أعضاء';
+ const at='@'+(i.u||'');if(!i.seen)return at+(i.bio?' — '+i.bio:'');
+ return at+' — '+(now-i.seen<90000?'متصل الآن':'آخر ظهور '+new Date(i.seen).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'}))}
+const beat=()=>{if(me&&!me.banned&&!me.hide&&!document.hidden)user(uid).update({seen:Date.now()})};
+setInterval(beat,60000);setTimeout(beat,4000);setInterval(()=>{const c=chats[open];if(c)$("status").textContent=status(c,info(c))},5000);
+$('text').oninput=()=>{if(open&&Date.now()-typed>3000){typed=Date.now();chat(open).update({['ty.'+uid]:typed}).catch(()=>{})}};
+$('pin').onclick=()=>toggle('pinned',open);
+const paint=v=>{wall=v;$('msgs').style.background=v;try{localStorage.setItem('wall',v)}catch{}};
+try{paint(localStorage.getItem('wall')||'')}catch{}
+const modal=h=>{$('view').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+
+function settings(){
+ modal(`${pav(me.photo,me.name,'chat-avatar')}<b>@${esc(me.u)}</b><button id="sPhoto">📷 تغيير صورتي</button>
+ <input id="sName" value="${esc(me.name)}" maxlength="30" placeholder="الاسم"><input id="sBio" value="${esc(me.bio||'')}" maxlength="80" placeholder="نبذة عنك"><button id="sSave">حفظ</button>
+ <button id="sDark">🌓 داكن / فاتح</button><select id="sWall"><option value="">خلفية المحادثة: الأصلية</option><option value="linear-gradient(160deg,#667eea55,#764ba255)">بنفسجي</option><option value="linear-gradient(160deg,#25d36644,#00806944)">أخضر</option><option value="linear-gradient(160deg,#ff980044,#e91e6344)">غروب</option></select>
+ <button id="sSeen">${me.hide?'إظهار':'إخفاء'} آخر ظهور</button>
+ <b>المحظورون</b>${me.blocked.map(x=>`<button data-un="${esc(x)}">فك بلوك ${esc(people[x]?.name||'مستخدم')}</button>`).join('')||'<small>لا يوجد</small>'}
+ <input id="sBlock" placeholder="يوزر تريد حظره" dir="ltr"><button id="sDo">🚫 بلوك</button>
+ <button id="sOut">تسجيل الخروج</button><button id="sDel" class="red">حذف حسابي نهائياً</button>`);
+ me.blocked.forEach(person);$('sWall').value=wall;
+ $('sPhoto').onclick=()=>choose(async f=>{await user(uid).update({photo:await shrink(f,200)});settings()});
+ $('sSave').onclick=()=>{user(uid).update({name:$('sName').value.trim()||me.u,bio:$('sBio').value.trim()});$('dlg').close()};
+ $('sDark').onclick=()=>$('theme').click();
+ $('sWall').onchange=e=>paint(e.target.value);
+ $('sSeen').onclick=async()=>{const h=!me.hide;user(uid).update({hide:h,seen:h?0:Date.now()});$('dlg').close()};
+ $('sDo').onclick=async()=>{const o=await lookup($('sBlock').value);if(!o||o==uid)return alert('اليوزر غير موجود');await user(uid).update({blocked:FV.arrayUnion(o)});person(o);settings()};
+ $('view').querySelectorAll('[data-un]').forEach(x=>x.onclick=()=>{user(uid).update({blocked:FV.arrayRemove(x.dataset.un)});$('dlg').close()});
+ $('sOut').onclick=()=>auth.signOut().then(()=>location.reload());
+ $('sDel').onclick=async()=>{if(prompt('للتأكيد اكتب اليوزر: '+me.u)!=me.u)return;
+  try{for(const d of (await db.collection('stories').where('to','array-contains',uid).get()).docs)if(d.data().uid==uid)await d.ref.delete();
+  Object.values(subs).forEach(f=>typeof f=='function'&&f());
+  const b=db.batch();b.delete(user(uid));b.delete(db.doc('names/'+me.u));
+  const gone=b.commit();location.hash='';await gone;await auth.signOut();location.reload()}catch(e){alert('تعذر الحذف: '+e.message)}};
+}
+$('meName').onclick=settings;
+
+$('msgs').onclick=e=>{const el=e.target.closest('[data-m]');if(!el||e.target.closest('audio'))return;
+ const d=(msgs[open]||[]).find(x=>x.id==el.dataset.m),m=d.data();if(m.type=='deleted')return;
+ modal(`<div>${['❤️','👍','😂','😮','😢','🙏'].map(x=>`<button data-r="${x}">${x}</button>`).join('')}</div><button id="aRe">↩️ رد</button>${m.type=='text'?'<button id="aCp">📋 نسخ</button>':''}${m.type=='image'?`<img src="${safe(m.data)}">`:''}${m.from==uid?'<button id="aDel" class="red">حذف لدى الجميع</button>':''}`);
+ const done=()=>$('dlg').close();
+ $('view').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{d.ref.update({['x.'+uid]:x.dataset.r});done()});
+ $('aRe').onclick=()=>{reply=m.type=='text'?m.data.slice(0,80):m.type=='image'?'📷 صورة':'🎤 رسالة صوتية';$('rbar').textContent='رد على: '+reply+'  ✕';$('rbar').className='show';done();$('text').focus()};
+ if($('aCp'))$('aCp').onclick=()=>{navigator.clipboard.writeText(m.data);done()};
+ if($('aDel'))$('aDel').onclick=()=>{d.ref.update({type:'deleted',data:''});chat(open).update({last:'🚫 رسالة محذوفة'});done()}};
+$('rbar').onclick=()=>{reply='';$('rbar').className=''};
 </script></body></html>
