@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ø</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17152f;--v:#5b45e0;--sun:#ffb938;--bg:#f3f2fb;--me:#e4ddff}
+*{box-sizing:border-box;margin:0;font-family:Rubik,sans-serif}body{height:100dvh;background:var(--bg);color:var(--ink);overflow:hidden}
+button,input{font-size:15px;border:0;border-radius:12px;padding:10px 14px}button{background:var(--v);color:#fff;cursor:pointer}input{background:#fff;border:1px solid #ddd;min-width:0}
+.full{height:100%;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--ink);color:#fff;text-align:center;padding:20px}.full input{color:var(--ink)}
+#app{display:grid;grid-template-columns:340px 1fr;height:100%}aside,main{display:flex;flex-direction:column;min-height:0}aside{background:#fff;border-left:1px solid #ddd}
+.bar{display:flex;gap:6px;align-items:center;padding:10px;background:var(--ink);color:#fff}.bar b{flex:1;cursor:pointer}.bar button{background:#ffffff1c;padding:8px 10px}
+.row{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer;border-bottom:1px solid #eee}.row small{color:#777;display:block}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--v);color:#fff;display:grid;place-items:center;flex:none}
+#stories{display:flex;gap:8px;padding:8px;overflow-x:auto;flex:none}#stories .av{border:3px solid var(--sun);cursor:pointer}
+#list,#msgs{flex:1;overflow-y:auto}#msgs{padding:14px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:75%;padding:8px 12px;background:#fff;border-radius:16px;align-self:flex-end;overflow-wrap:anywhere}.m.mine{align-self:flex-start;background:var(--me)}.m img{max-width:100%;border-radius:10px}.m audio{max-width:230px}
+.m small{display:block;font-size:11px;color:#888;text-align:left}.tk{letter-spacing:-5px;margin-inline-start:6px;font-size:14px}.blue{color:#1e9bff}
+#form{display:flex;gap:6px;padding:10px}#text{flex:1}#back{display:none}
+dialog{margin:auto;border:0;border-radius:16px;padding:16px;max-width:90vw}dialog img{max-width:100%;max-height:70vh}
+[hidden]{display:none!important}
+@media(max-width:700px){#app{grid-template-columns:100%}#app main,#app.open aside{display:none}#app.open main{display:flex}#back{display:block}}
+</style></head><body>
+<div id="gate" class="full">
+<svg width="110" viewBox="0 0 100 100" fill="none" stroke-linecap="round"><circle cx="50" cy="50" r="32" stroke="#fff" stroke-width="12"/><path d="M15 85L85 15" stroke="#ffb938" stroke-width="8"/></svg>
+<p id="note">تواصل باسم المستخدم فقط، بدون أرقام</p>
+<button id="google">الدخول بحساب Google</button>
+<div id="reg" hidden><input id="nu" placeholder="username (إنجليزي)" dir="ltr"> <button id="save">إنشاء</button></div>
+</div>
+<div id="app" hidden>
+<aside><div class="bar"><b id="meName"></b><button id="find">بحث</button><button id="group">مجموعة</button><button id="story">ستوري</button></div><div id="stories"></div><div id="list"></div></aside>
+<main><div class="bar"><button id="back">رجوع</button><b id="title">ابحث عن يوزر لتبدأ</b><span id="acts" hidden><button id="mute">كتم</button> <button id="block">بلوك</button> <button id="report">إبلاغ</button></span></div>
+<div id="msgs"></div>
+<form id="form" hidden><button type="button" id="pic">🖼</button><input id="text" placeholder="اكتب رسالة" autocomplete="off"><button type="button" id="mic">🎤</button><button>إرسال</button></form></main>
+</div>
+<dialog id="dlg"><div id="view"></div><form method="dialog"><button>إغلاق</button></form></dialog>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ضع هنا بيانات مشروعك من Firebase
+firebase.initializeApp({apiKey:"AIzaSyDRCBfAriUzzbiD4APWo2UyORFkfBqp4fA",authDomain:"o-chat-1ec68.firebaseapp.com",projectId:"o-chat-1ec68",appId:"1:893065431245:web:fb1b145cba7aa083710184"});
+const db=firebase.firestore(),auth=firebase.auth(),FV=firebase.firestore.FieldValue;
+db.enablePersistence().catch(()=>{});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const safe=s=>String(s||'').startsWith('data:')?esc(s):'';
+let uid,me,open,pick,rec,chats={},msgs={},people={},subs={},stories=[];
+const user=id=>db.collection('users').doc(id), chat=id=>db.collection('chats').doc(id);
+const av=(p,n)=>safe(p)?`<img class="av" src="${safe(p)}">`:`<span class="av">${esc((n||'?')[0])}</span>`;
+
+$('google').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert(e.message));
+auth.onAuthStateChanged(a=>{if(!a)return;uid=a.uid;$('google').hidden=true;
+ user(uid).onSnapshot(s=>{
+  if(!s.exists){if(!s.metadata.fromCache)$('reg').hidden=false;return}
+  const first=!me,oldWarn=me?.warn;me=s.data();
+  if(me.banned){$('app').hidden=true;$('gate').hidden=false;$('reg').hidden=true;$('note').textContent='تم حظر حسابك';return}
+  $('gate').hidden=true;$('app').hidden=false;$('meName').innerHTML=esc(me.name)+' <small>@'+esc(me.u)+'</small>';
+  if(me.warn&&me.warn!==oldWarn)alert('تحذير من الإدارة: '+me.warn);
+  if(first||me.banned===false&&!subs.main)start();draw()})});
+$('save').onclick=async()=>{const u=$('nu').value.trim().toLowerCase();
+ if(!/^[a-z0-9_]{3,20}$/.test(u))return alert('من 3 إلى 20: حروف إنجليزية أو أرقام أو _');
+ const b=db.batch();b.set(db.doc('names/'+u),{uid});b.set(user(uid),{u,name:u,photo:'',banned:false,warn:'',blocked:[],muted:[]});
+ b.commit().catch(()=>alert('اليوزر محجوز'))};
+
+async function person(id){if(people[id])return;people[id]={};subs['u'+id]=user(id).onSnapshot(s=>{people[id]=s.data()||{};draw()})}
+function start(){subs.main=true;
+ db.collection('chats').where('members','array-contains',uid).onSnapshot({includeMetadataChanges:true},q=>{
+  q.forEach(d=>{const c=d.data(),id=d.id;chats[id]=c;c.members.forEach(person);
+   if(!subs[id]&&!d.metadata.hasPendingWrites)listen(id)});draw()});
+ db.collection('stories').where('to','array-contains',uid).onSnapshot(q=>{stories=q.docs.map(d=>d.data()).filter(s=>Date.now()-s.t<864e5);draw()});
+}
+function listen(id){let ready=false;
+ subs[id]=chat(id).collection('msgs').orderBy('t').limitToLast(60).onSnapshot({includeMetadataChanges:true},q=>{
+  msgs[id]=q.docs;
+  q.docChanges().forEach(x=>{const m=x.doc.data();if(ready&&x.type=='added'&&m.from!=uid&&!me.muted.includes(id))navigator.vibrate?.(200),document.title='● Ø'});
+  ready=true;mark(id);draw()},()=>delete subs[id])}
+function mark(id){(msgs[id]||[]).forEach(d=>{const m=d.data(),u={};if(m.from==uid)return;
+ if(!m.d.includes(uid))u.d=FV.arrayUnion(uid);
+ if(open==id&&!document.hidden&&!m.r.includes(uid))u.r=FV.arrayUnion(uid);
+ if(u.d||u.r)d.ref.update(u)})}
+document.onvisibilitychange=()=>{if(!document.hidden&&open){document.title='Ø';mark(open)}};
+
+const other=c=>c.members.find(x=>x!=uid);
+const info=c=>c.group?{name:c.name}:people[other(c)]||{};
+function tick(d,c){const m=d.data(),o=c.members.filter(x=>x!=uid),all=k=>o.every(x=>m[k].includes(x));
+ if(d.metadata.hasPendingWrites)return' 🕓';
+ return all('r')?'<span class="tk blue">✓✓</span>':all('d')?'<span class="tk">✓✓</span>':'<span class="tk">✓</span>'}
+function draw(){if(!me)return;
+ $('list').innerHTML=Object.entries(chats).sort((a,b)=>b[1].t-a[1].t).map(([id,c])=>{const i=info(c);
+  return`<div class="row" data-id="${esc(id)}">${av(i.photo,i.name)}<div><b>${esc(i.name)}</b><small>${esc(c.last)} ${me.muted.includes(id)?'🔇':''}</small></div></div>`}).join('');
+ $('stories').innerHTML=stories.map((s,n)=>`<span data-n="${n}">${av(people[s.uid]?.photo,people[s.uid]?.name)}</span>`).join('');
+ const c=chats[open];if(!c)return;const i=info(c);
+ $('title').textContent=i.name+(i.u?' @'+i.u:'');$('form').hidden=false;$('acts').hidden=false;
+ $('block').hidden=$('report').hidden=!!c.group;
+ $('block').textContent=me.blocked.includes(other(c))?'فك البلوك':'بلوك';$('mute').textContent=me.muted.includes(open)?'إلغاء الكتم':'كتم';
+ const box=$('msgs'),end=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ if([...box.querySelectorAll('audio')].some(a=>!a.paused))return;
+ box.innerHTML=(msgs[open]||[]).map(d=>{const m=d.data(),mine=m.from==uid;
+  const body=m.type=='text'?esc(m.data):m.type=='image'?`<img src="${safe(m.data)}">`:`<audio controls src="${safe(m.data)}"></audio>`;
+  return`<div class="m ${mine?'mine':''}">${c.group&&!mine?'<b>'+esc(people[m.from]?.name)+'</b><br>':''}${body}<small>${new Date(m.t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}${mine?tick(d,c):''}</small></div>`}).join('');
+ if(end)box.scrollTop=box.scrollHeight}
+function show(id){open=id;$('app').classList.add('open');$('msgs').innerHTML='';draw();mark(id);$('msgs').scrollTop=1e9}
+$('list').onclick=e=>{const r=e.target.closest('.row');if(r)show(r.dataset.id)};
+$('back').onclick=()=>{open=null;$('app').classList.remove('open')};
+
+async function lookup(u){const s=await db.doc('names/'+u.trim().toLowerCase().replace('@','')).get();return s.exists?s.data().uid:null}
+$('find').onclick=async()=>{const u=prompt('اكتب اليوزر بالكامل');if(!u?.trim())return;const o=await lookup(u);
+ if(!o||o==uid)return alert('لا يوجد مستخدم بهذا اليوزر');
+ const m=[uid,o].sort(),id=m.join('_');
+ if(!chats[id])await chat(id).set({members:m,group:false,name:'',last:'',t:Date.now()}).catch(e=>alert(e.message));
+ show(id)};
+$('group').onclick=async()=>{const name=prompt('اسم المجموعة'),l=name&&prompt('اليوزرات مفصولة بفاصلة ,');if(!l)return;
+ const ids=(await Promise.all(l.split(/[,،]/).filter(x=>x.trim()).map(lookup))).filter(Boolean);
+ if(!ids.length)return alert('لم نجد أي يوزر');
+ const r=db.collection('chats').doc();await r.set({members:[...new Set([uid,...ids])],group:true,name,last:'',t:Date.now()});show(r.id)};
+
+function send(type,data){if(!open||!data)return;if(data.length>9e5)return alert('الملف كبير');
+ const id=open,fail=()=>alert('لم تُرسل الرسالة (قد تكون محظوراً)');
+ chat(id).collection('msgs').add({from:uid,type,data,t:Date.now(),d:[],r:[]}).catch(fail);
+ chat(id).update({last:type=='text'?data.slice(0,40):type=='image'?'صورة':'رسالة صوتية',t:Date.now()}).catch(fail)}
+$('form').onsubmit=e=>{e.preventDefault();send('text',$('text').value.trim());$('text').value=''};
+function shrink(f,max){return new Promise(ok=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.75))};i.src=URL.createObjectURL(f)})}
+const choose=fn=>{pick=fn;$('file').value='';$('file').click()};
+$('file').onchange=e=>e.target.files[0]&&pick(e.target.files[0]);
+$('pic').onclick=()=>choose(async f=>send('image',await shrink(f,900)));
+$('mic').onclick=async()=>{if(rec)return rec.stop();
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];
+ rec=new MediaRecorder(s,{audioBitsPerSecond:24000});rec.ondataavailable=e=>parts.push(e.data);
+ rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onload=()=>send('audio',r.result);r.readAsDataURL(new Blob(parts,{type:rec.mimeType}));rec=null;$('mic').textContent='🎤'};
+ rec.start();$('mic').textContent='⏹';const cur=rec;setTimeout(()=>cur.state=='recording'&&cur.stop(),90000)}catch{alert('اسمح باستخدام الميكروفون')}};
+
+$('meName').onclick=()=>{const n=prompt('اسمك',me.name);if(n?.trim())user(uid).update({name:n.trim().slice(0,30)});
+ if(confirm('تغيير صورة الملف الشخصي؟')){$('view').innerHTML='<button id="ph">اختر صورة</button>';$('dlg').showModal();$('ph').onclick=()=>choose(async f=>{user(uid).update({photo:await shrink(f,200)});$('dlg').close()})}};
+$('story').onclick=()=>choose(async f=>{const to=[...new Set([uid,...Object.values(chats).flatMap(c=>c.members)])].filter(x=>!me.blocked.includes(x));
+ db.collection('stories').add({uid,to,img:await shrink(f,900),t:Date.now()}).then(()=>alert('تم نشر الستوري'))});
+$('stories').onclick=e=>{const s=stories[e.target.closest('[data-n]')?.dataset.n];if(!s)return;$('view').innerHTML=`<p>${esc(people[s.uid]?.name)}</p><img src="${safe(s.img)}">`;$('dlg').showModal()};
+const toggle=(k,v)=>user(uid).update({[k]:me[k].includes(v)?FV.arrayRemove(v):FV.arrayUnion(v)});
+$('mute').onclick=()=>toggle('muted',open);
+$('block').onclick=()=>toggle('blocked',other(chats[open]));
+$('report').onclick=()=>{const t=other(chats[open]);if(confirm('إبلاغ الإدارة عن هذا المستخدم؟'))db.doc(`reports/${t}_${uid}`).set({target:t,by:uid,t:Date.now()}).then(()=>alert('تم الإبلاغ')).catch(()=>alert('أبلغت عنه من قبل'))};
+</script></body></html>
